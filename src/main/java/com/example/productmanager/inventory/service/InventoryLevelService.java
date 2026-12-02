@@ -1,5 +1,6 @@
 package com.example.productmanager.inventory.service;
 
+import com.example.productmanager.common.exception.DuplicateResourceException;
 import com.example.productmanager.common.exception.ResourceNotFoundException;
 import com.example.productmanager.inventory.dto.InventoryLevelResponse;
 import com.example.productmanager.inventory.entity.InventoryItem;
@@ -28,6 +29,10 @@ public class InventoryLevelService {
             Long inventoryItemId,
             Long locationId
     ) {
+        if (inventoryLevelRepository.existsByInventoryItemIdAndLocationId(inventoryItemId, locationId)) {
+            throw new DuplicateResourceException("Inventory item already connected");
+        }
+
         InventoryItem inventoryItem = inventoryItemRepository.findById(inventoryItemId)
                 .orElseThrow(() -> new ResourceNotFoundException("Inventory Item not found"));
         Location location = locationRepository.findById(locationId)

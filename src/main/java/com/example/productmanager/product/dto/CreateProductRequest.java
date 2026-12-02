@@ -10,7 +10,6 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 public record CreateProductRequest(
-        @NotNull
         @NotBlank(message = "Product name is required")
         String name,
 
@@ -19,9 +18,8 @@ public record CreateProductRequest(
 
         ProductStatus status,
 
-        @NotNull
         @NotEmpty(message = "Variants cannot be empty")
         @Valid
-        List<CreateVariantRequest> variants
+        List<@NotNull CreateVariantRequest> variants
 ) {
 }

@@ -90,6 +90,7 @@ public class LocationService {
                 req.description(),
                 req.status()
         );
+        locationRepository.flush();
         return new LocationResponse(location);
     }
 

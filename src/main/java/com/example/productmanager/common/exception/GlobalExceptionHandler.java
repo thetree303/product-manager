@@ -1,241 +1,175 @@
 package com.example.productmanager.common.exception;
 
 import com.example.productmanager.common.exception.dto.ErrorResponse;
-import com.example.productmanager.common.exception.dto.ValidationErrorResponse;
-import jakarta.servlet.http.HttpServletRequest;
+import jakarta.persistence.OptimisticLockException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.mapping.PropertyReferenceException;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.http.*;
+import org.springframework.lang.Nullable;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
-import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.context.request.ServletWebRequest;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @RestControllerAdvice
-public class GlobalExceptionHandler {
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleNotFoundException(
-            ResourceNotFoundException e,
-            HttpServletRequest request
+public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+
+    // Handle Spring MVC exceptions
+    @Override
+    protected ResponseEntity<Object> handleExceptionInternal(
+            Exception ex,
+            @Nullable Object body,
+            HttpHeaders headers,
+            HttpStatusCode status,
+            WebRequest request
     ) {
-        ErrorResponse res = new ErrorResponse(
-                HttpStatus.NOT_FOUND.value(),
-                HttpStatus.NOT_FOUND.getReasonPhrase(),
-                e.getMessage(),
-                request.getRequestURI(),
-                LocalDateTime.now()
+        ErrorResponse response = buildErrorResponse(
+                status,
+                resolveMessage(ex, body, status),
+                extractPath(request)
         );
-        return new ResponseEntity<>(res, HttpStatus.NOT_FOUND);
+
+        return super.handleExceptionInternal(ex, response, headers, status, request);
     }
 
-    @ExceptionHandler(BusinessException.class)
+    // Handle custom exceptions
+    @ExceptionHandler({
+            ResourceNotFoundException.class,
+            DuplicateResourceException.class,
+            BusinessException.class
+    })
     public ResponseEntity<ErrorResponse> handleBusinessException(
-            BusinessException e,
-            HttpServletRequest request
+            Exception ex,
+            WebRequest request
     ) {
-        ErrorResponse res = new ErrorResponse(
-                HttpStatus.BAD_REQUEST.value(),
-                HttpStatus.BAD_REQUEST.getReasonPhrase(),
-                e.getMessage(),
-                request.getRequestURI(),
-                LocalDateTime.now()
-        );
-        return new ResponseEntity<>(res, HttpStatus.BAD_REQUEST);
-    }
+        HttpStatus status;
+        if (ex instanceof DuplicateResourceException) {
+            status = HttpStatus.CONFLICT;
+        } else if (ex instanceof ResourceNotFoundException) {
+            status = HttpStatus.NOT_FOUND;
+        } else {
+            status = HttpStatus.BAD_REQUEST;
+        }
 
-    @ExceptionHandler(DuplicateResourceException.class)
-    public ResponseEntity<ErrorResponse> handleDuplicateResourceException(
-            DuplicateResourceException e,
-            HttpServletRequest request
-    ) {
-        ErrorResponse res = new ErrorResponse(
-                HttpStatus.CONFLICT.value(),
-                HttpStatus.CONFLICT.getReasonPhrase(),
-                e.getMessage(),
-                request.getRequestURI(),
-                LocalDateTime.now()
-        );
-        return new ResponseEntity<>(res, HttpStatus.CONFLICT);
-    }
-
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ValidationErrorResponse> handleValidationException(
-            MethodArgumentNotValidException e,
-            HttpServletRequest request
-    ) {
-        Map<String, String> fieldErrors = new HashMap<>();
-
-        e.getBindingResult().getFieldErrors()
-                .forEach(err -> {
-                            assert err.getDefaultMessage() != null;
-                            fieldErrors.merge(
-                                    err.getField(),
-                                    err.getDefaultMessage(),
-                                    (a, b) -> (a + "; " + b)
-                            );
-                        }
-                );
-
-        ValidationErrorResponse res = new ValidationErrorResponse(
-                HttpStatus.BAD_REQUEST.value(),
-                HttpStatus.BAD_REQUEST.getReasonPhrase(),
-                "Validation error",
-                fieldErrors,
-                request.getRequestURI(),
-                LocalDateTime.now()
-        );
-        return new ResponseEntity<>(res, HttpStatus.BAD_REQUEST);
-    }
-
-    @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<ErrorResponse> handleDataIntegrityViolationException(
-            DataIntegrityViolationException e,
-            HttpServletRequest request
-    ) {
-        log.error("Database constraint violation", e);
-
-        ErrorResponse res = new ErrorResponse(
-                HttpStatus.CONFLICT.value(),
-                HttpStatus.CONFLICT.getReasonPhrase(),
-                "Data integrity constraint violation",
-                request.getRequestURI(),
-                LocalDateTime.now()
+        ErrorResponse response = buildErrorResponse(
+                status,
+                ex.getMessage(),
+                extractPath(request)
         );
 
-        return new ResponseEntity<>(res, HttpStatus.CONFLICT);
+        return ResponseEntity.status(status).body(response);
     }
 
-    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public ResponseEntity<ErrorResponse> handleHttpRequestMethodNotSupportedException(
-            HttpRequestMethodNotSupportedException e,
-            HttpServletRequest request
+    // Handle database exceptions
+    @ExceptionHandler({
+            PropertyReferenceException.class,
+            ObjectOptimisticLockingFailureException.class,
+            OptimisticLockException.class,
+            DataIntegrityViolationException.class
+    })
+    public ResponseEntity<ErrorResponse> handleDatabaseException(
+            Exception ex,
+            WebRequest request
     ) {
-        ErrorResponse res = new ErrorResponse(
-                HttpStatus.METHOD_NOT_ALLOWED.value(),
-                HttpStatus.METHOD_NOT_ALLOWED.getReasonPhrase(),
-                e.getMessage(),
-                request.getRequestURI(),
-                LocalDateTime.now()
+        HttpStatus status;
+        String message;
+
+        if (ex instanceof PropertyReferenceException pre) {
+            status = HttpStatus.BAD_REQUEST;
+            message = "Invalid sort property: " + pre.getPropertyName();
+        } else if (ex instanceof ObjectOptimisticLockingFailureException
+                || ex instanceof jakarta.persistence.OptimisticLockException) {
+            status = HttpStatus.CONFLICT;
+            message = "Data was updated or deleted by another transaction";
+        } else {
+            status = HttpStatus.CONFLICT;
+            message = "Data integrity constraint violation";
+            log.error("Data conflict", ex);
+        }
+
+        ErrorResponse response = buildErrorResponse(
+                status,
+                message,
+                extractPath(request)
         );
-        return new ResponseEntity<>(res, HttpStatus.METHOD_NOT_ALLOWED);
+        return ResponseEntity.status(status).body(response);
     }
 
-    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<ErrorResponse> handleMethodArgumentTypeMismatchException(
-            MethodArgumentTypeMismatchException e,
-            HttpServletRequest request
-    ) {
-        ErrorResponse res = new ErrorResponse(
-                HttpStatus.BAD_REQUEST.value(),
-                HttpStatus.BAD_REQUEST.getReasonPhrase(),
-                e.getMessage(),
-                request.getRequestURI(),
-                LocalDateTime.now()
-        );
-        return new ResponseEntity<>(res, HttpStatus.BAD_REQUEST);
-    }
-
-    @ExceptionHandler(MissingServletRequestParameterException.class)
-    public ResponseEntity<ErrorResponse> handleMissingServletRequestParameterException(
-            MissingServletRequestParameterException e,
-            HttpServletRequest request
-    ) {
-        ErrorResponse res = new ErrorResponse(
-                HttpStatus.BAD_REQUEST.value(),
-                HttpStatus.BAD_REQUEST.getReasonPhrase(),
-                "Missing required parameter: " + e.getParameterName(),
-                request.getRequestURI(),
-                LocalDateTime.now()
-        );
-        return new ResponseEntity<>(res, HttpStatus.BAD_REQUEST);
-    }
-
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ErrorResponse> handleHttpMessageNotReadableException(
-            HttpMessageNotReadableException e,
-            HttpServletRequest request
-    ) {
-        ErrorResponse res = new ErrorResponse(
-                HttpStatus.BAD_REQUEST.value(),
-                HttpStatus.BAD_REQUEST.getReasonPhrase(),
-                "Malformed JSON request or invalid field value",
-                request.getRequestURI(),
-                LocalDateTime.now()
-        );
-        return new ResponseEntity<>(res, HttpStatus.BAD_REQUEST);
-    }
-
-    @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<ErrorResponse> handleNoResourceFoundException(
-            NoResourceFoundException e,
-            HttpServletRequest request
-    ) {
-        ErrorResponse res = new ErrorResponse(
-                HttpStatus.NOT_FOUND.value(),
-                HttpStatus.NOT_FOUND.getReasonPhrase(),
-                e.getMessage(),
-                request.getRequestURI(),
-                LocalDateTime.now()
-        );
-        return new ResponseEntity<>(res, HttpStatus.NOT_FOUND);
-    }
-
-    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
-    public ResponseEntity<ErrorResponse> handleObjectOptimisticLockingFailure(
-            ObjectOptimisticLockingFailureException e,
-            HttpServletRequest request
-    ) {
-        ErrorResponse res = new ErrorResponse(
-                HttpStatus.CONFLICT.value(),
-                HttpStatus.CONFLICT.getReasonPhrase(),
-                "Data was updated or deleted by another transaction",
-                request.getRequestURI(),
-                LocalDateTime.now()
-        );
-        return new ResponseEntity<>(res, HttpStatus.CONFLICT);
-    }
-
-    @ExceptionHandler(PropertyReferenceException.class)
-    public ResponseEntity<ErrorResponse> handlePropertyReferenceException(
-            PropertyReferenceException e,
-            HttpServletRequest request
-    ) {
-        ErrorResponse res = new ErrorResponse(
-                HttpStatus.BAD_REQUEST.value(),
-                HttpStatus.BAD_REQUEST.getReasonPhrase(),
-                e.getMessage(),
-                request.getRequestURI(),
-                LocalDateTime.now()
-        );
-        return new ResponseEntity<>(res, HttpStatus.BAD_REQUEST);
-    }
-
+    // Handle unexpected exceptions
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpectedException(
-            Exception e,
-            HttpServletRequest request
+            Exception ex,
+            WebRequest request
     ) {
-        log.error("Unexpected error: ", e);
+        log.error("Unexpected error occurred", ex);
 
-        ErrorResponse res = new ErrorResponse(
-                HttpStatus.INTERNAL_SERVER_ERROR.value(),
-                HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase(),
-                "Unexpected error occurred",
-                request.getRequestURI(),
+        HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
+
+        ErrorResponse response = buildErrorResponse(
+                status,
+                "An unexpected error occurred",
+                extractPath(request)
+        );
+
+        return ResponseEntity.status(status).body(response);
+    }
+
+    // Helper methods
+    private String resolveMessage(
+            Exception ex,
+            @Nullable Object body,
+            HttpStatusCode status
+    ) {
+        if (ex instanceof MethodArgumentNotValidException manv) {
+            return manv.getBindingResult().getFieldErrors().stream()
+                    .map(fe -> fe.getField() + ": " + fe.getDefaultMessage())
+                    .collect(Collectors.joining("; "));
+        }
+
+        if (body instanceof ProblemDetail pd && pd.getDetail() != null) {
+            return pd.getDetail();
+        }
+
+        if (ex instanceof org.springframework.web.ErrorResponse er
+                && er.getBody().getDetail() != null) {
+            return er.getBody().getDetail();
+        }
+
+        return status.is4xxClientError()
+                ? "Invalid request"
+                : "An unexpected error occurred";
+    }
+
+    private ErrorResponse buildErrorResponse(
+            HttpStatusCode status,
+            String message,
+            String path
+    ) {
+        HttpStatus resolvedStatus = HttpStatus.resolve(status.value());
+
+        return new ErrorResponse(
+                status.value(),
+                resolvedStatus != null
+                        ? resolvedStatus.getReasonPhrase()
+                        : status.toString(),
+                message,
+                path,
                 LocalDateTime.now()
         );
-        return new ResponseEntity<>(res, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    private String extractPath(WebRequest request) {
+        if (request instanceof ServletWebRequest swr) {
+            return swr.getRequest().getRequestURI();
+        }
+        return request.getDescription(false).replace("uri=", "");
     }
 }

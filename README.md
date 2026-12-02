@@ -379,22 +379,6 @@ Toàn bộ ngoại lệ được xử lý tập trung tại `GlobalExceptionHand
 }
 ```
 
-### Cấu trúc JSON lỗi Validation (`ValidationErrorResponse`)
-
-```json
-{
-  "status": 400,
-  "error": "Bad Request",
-  "message": "Validation error",
-  "fieldErrors": {
-    "delta": "Delta cannot be zero",
-    "requestId": "Request Id cannot be empty"
-  },
-  "path": "/api/inventory/adjust",
-  "timestamp": "2026-11-27T14:00:00"
-}
-```
-
 ---
 
 ## Hướng dẫn cài đặt & Chạy ứng dụng

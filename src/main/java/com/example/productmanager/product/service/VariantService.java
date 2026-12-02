@@ -115,7 +115,7 @@ public class VariantService {
                 req.description(),
                 req.price()
         );
-
+        variantRepository.flush();
         return variantMapper.toResponse(variant);
     }
 

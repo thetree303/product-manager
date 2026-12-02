@@ -59,6 +59,7 @@ public class InventoryItemService {
                 req.tracked(),
                 req.costPrice()
         );
+        inventoryItemRepository.flush();
         return inventoryItemMapper.toResponse(inventoryItem);
     }
 }
