@@ -13,9 +13,7 @@ import java.time.Instant;
 
 @Getter
 @Immutable
-// Không dùng setter vì đây là audit log.
-// Sẽ triển khai constructor thủ công
-@NoArgsConstructor(access = AccessLevel.PROTECTED)      // No Args Constructor protected để thỏa mãn yêu cầu JPA
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 @Table(
         name = "inventory_adjustments",
@@ -26,7 +24,6 @@ import java.time.Instant;
                 ),
         }
 )
-// Bo sung rang buoc delta khac 0 cho database
 @Check(constraints = "delta <> 0")
 public class InventoryAdjustment {
     @Id
@@ -73,7 +70,6 @@ public class InventoryAdjustment {
     @CreationTimestamp
     private Instant createdAt;
 
-    // Constructor
     public InventoryAdjustment(
             InventoryItem inventoryItem,
             Location location,

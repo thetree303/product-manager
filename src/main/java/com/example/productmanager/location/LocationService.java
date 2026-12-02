@@ -17,38 +17,38 @@ import org.springframework.transaction.annotation.Transactional;
 public class LocationService {
     private final LocationRepository locationRepository;
 
-    // Them moi kho hang vao he thong
     @Transactional
     public LocationResponse create(CreateLocationRequest req) {
-        // Kiem tra ma trung
         if (locationRepository.existsByCode(req.code()))
             throw new DuplicateResourceException("Location code already exists");
 
-        // Neu la kho dau tien duoc them, hoac duoc danh dau la kho mac dinh trong req
-        // Danh dau day la kho mac dinh
         boolean isFirstLocation = locationRepository.count() == 0;
         boolean markAsDefault = Boolean.TRUE.equals(req.defaultLocation());
-
         boolean shouldBeDefault = isFirstLocation || markAsDefault;
 
-        // Truong hop duoc danh dau mac dinh nhung khong phai kho dau tien
-        // Go danh dau kho mac dinh hien tai
         if (shouldBeDefault && !isFirstLocation) {
             unsetCurrentDefaultLocation();
         }
 
-        // Tao kho moi va luu
-        Location location = new Location();
-        location.setCode(req.code());
-        location.setName(req.name());
-        location.setDescription(req.description());
-        location.setDefaultLocation(shouldBeDefault);
+        Location location = new Location(
+                req.code(),
+                req.name(),
+                req.description(),
+                shouldBeDefault
+        );
 
         Location savedLocation = locationRepository.save(location);
         return new LocationResponse(savedLocation);
     }
 
-    // Tim tat ca kho hang trong he thong, su dung phan trang
+    private void unsetCurrentDefaultLocation() {
+        locationRepository.findByDefaultLocationTrue()
+                .ifPresent(current -> {
+                    current.setDefaultLocation(false);
+                    locationRepository.flush();         // Flush de tranh bi loi unique index
+                });
+    }
+
     @Transactional(readOnly = true)
     public Page<LocationResponse> findAll(Pageable pageable) {
         return locationRepository
@@ -56,7 +56,6 @@ public class LocationService {
                 .map(LocationResponse::new);
     }
 
-    // Tim kho hang theo ID he thong
     @Transactional(readOnly = true)
     public LocationResponse findById(Long id) {
         Location location = locationRepository.findById(id)
@@ -64,7 +63,6 @@ public class LocationService {
         return new LocationResponse(location);
     }
 
-    // Tim kho hang theo ma (code) kho hang
     @Transactional(readOnly = true)
     public LocationResponse findByCode(String code) {
         Location location = locationRepository.findByCode(code)
@@ -72,73 +70,43 @@ public class LocationService {
         return new LocationResponse(location);
     }
 
-    // Cap nhat kho hang
     @Transactional
     public LocationResponse update(Long id, UpdateLocationRequest req) {
         Location location = locationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Location not found"));
 
-        if (req.code() != null) {
-            // Kiem tra ma kho hang moi co bi trung voi kho hang khac khong
-            // Loai tru ban than kho hang minh
-            if (!req.code().equals(location.getCode()) && locationRepository.existsByCode(req.code())) {
-                throw new DuplicateResourceException("Location code already exists");
-            }
-            location.setCode(req.code());
+        if (req.code() != null
+                && !req.code().equals(location.getCode())
+                && locationRepository.existsByCode(req.code())) {
+            throw new DuplicateResourceException("Location code already exists");
         }
 
-        if (req.name() != null) {
-            if (req.name().isBlank()) throw new BusinessException("Invalid location name provided");
-            location.setName(req.name());
-        }
-
-        if (req.description() != null) {
-            location.setDescription(req.description());
-        }
-
-        if (req.status() != null) {
-            // Khong cho set kho hang mac dinh hien tai thanh inactive
-            if (Boolean.TRUE.equals(location.getDefaultLocation())
-                    && LocationStatus.INACTIVE.equals(req.status())) {
-                throw new BusinessException("Cannot set default location to inactive");
-            }
-            location.setStatus(req.status());
-        }
-
-        Location saved = locationRepository.save(location);
-        return new LocationResponse(saved);
+        location.update(
+                req.code(),
+                req.name(),
+                req.description(),
+                req.status()
+        );
+        return new LocationResponse(location);
     }
 
-    // Doi kho hang mac dinh
     @Transactional
     public LocationResponse changeDefaultLocation(Long id) {
         Location newDefault = locationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Location not found"));
 
-        // Kiem tra kho hang moi co active khong
         if (!LocationStatus.ACTIVE.equals(newDefault.getStatus())) {
             throw new BusinessException("Cannot change inactive location to default");
         }
 
-        // Neu location da la mac dinh, khong can lam gi
         if (Boolean.TRUE.equals(newDefault.getDefaultLocation())) {
             return new LocationResponse(newDefault);
         }
 
-        // Doi kho hang mac dinh
         unsetCurrentDefaultLocation();
         newDefault.setDefaultLocation(true);
-        locationRepository.flush();
+        locationRepository.flush();                 // Flush de tranh bi loi unique index
         return new LocationResponse(newDefault);
-    }
-
-    // Helper uncheck kho hang mac dinh hien tai
-    private void unsetCurrentDefaultLocation() {
-        locationRepository.findByDefaultLocationTrue()
-                .ifPresent(current -> {
-                    current.setDefaultLocation(false);
-                    locationRepository.flush();         // Flush de tranh bi loi unique index
-                });
     }
 }
 

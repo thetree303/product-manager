@@ -9,11 +9,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 
 public interface InventoryLevelRepository extends JpaRepository<InventoryLevel, Long> {
-    boolean existsByInventoryItemAndLocation(
-            InventoryItem inventoryItem,
-            Location location
-    );
-
     @EntityGraph(attributePaths = {"location", "inventoryItem", "inventoryItem.variant"})
     Optional<InventoryLevel> findByInventoryItemAndLocation(
             InventoryItem inventoryItem,

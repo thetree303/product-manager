@@ -1,11 +1,13 @@
 package com.example.productmanager.inventory;
 
+import com.example.productmanager.common.exception.BusinessException;
 import com.example.productmanager.location.Location;
+import com.example.productmanager.location.LocationStatus;
+import com.example.productmanager.product.ProductStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 import org.hibernate.annotations.Check;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -13,12 +15,10 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.time.Instant;
 
 @Getter
-@Setter
 @NoArgsConstructor
 @Entity
 @Table(
         name = "inventory_levels",
-        // Ràng buộc: Mỗi cặp "location", "inventory_item" chỉ có 1 "inventory_level"
         uniqueConstraints = {
                 @UniqueConstraint(
                         name = "uk_inventory_item_location",
@@ -32,7 +32,7 @@ import java.time.Instant;
                 )
         }
 )
-// Kiểm tra ràng buộc ở cấp độ database
+// available (kha dung) khong duoc vuot qua onHand (co san)
 @Check(
         constraints = "available >= 0 AND available <= on_hand AND on_hand >= 0"
 )
@@ -77,8 +77,50 @@ public class InventoryLevel {
     @UpdateTimestamp
     private Instant updatedAt;
 
-    // Version để triển khai optimistic lock
     @Column(name = "version", nullable = false)
     @Version
     private Long version;
+
+
+    public InventoryLevel(
+            InventoryItem inventoryItem,
+            Location location
+    ) {
+        if (ProductStatus.ARCHIVED.equals(inventoryItem.getVariant().getProduct().getStatus())) {
+            throw new BusinessException("Cannot connect archived product");
+        }
+
+        if (LocationStatus.INACTIVE.equals(location.getStatus())) {
+            throw new BusinessException("Cannot connect product to inactive location");
+        }
+
+        if (!inventoryItem.isTracked()) {
+            throw new BusinessException("Cannot connect untracked product");
+        }
+
+        this.location = location;
+        this.inventoryItem = inventoryItem;
+    }
+
+    public void adjust(Long delta) {
+        try {
+            if (delta == null || delta.equals(0L)) {
+                throw new BusinessException("Delta cannot be null or zero");
+            }
+
+            long newOnHand = Math.addExact(this.onHand, delta);
+            long newAvailable = Math.addExact(this.available, delta);
+
+            // Khong duoc xuat qua so hang trong kho
+            if (newAvailable < 0 || newOnHand < 0) {
+                throw new BusinessException("Insufficient items. Cannot adjust");
+            }
+
+            this.onHand = newOnHand;
+            this.available = newAvailable;
+            this.updatedAt = Instant.now();
+        } catch (ArithmeticException e) {
+            throw new BusinessException("Inventory level overflow. Cannot adjust");
+        }
+    }
 }

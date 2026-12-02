@@ -5,6 +5,7 @@ import com.example.productmanager.common.exception.dto.ValidationErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -22,7 +23,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Slf4j
-@RestControllerAdvice   // Danh dau xu ly toan bo loi controller
+@RestControllerAdvice
 public class GlobalExceptionHandler {
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFoundException(
@@ -69,15 +70,14 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(res, HttpStatus.CONFLICT);
     }
 
-    // Xu ly exception khi validate dto
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ValidationErrorResponse> handleValidationException(
             MethodArgumentNotValidException e,
             HttpServletRequest request
     ) {
-        Map<String, String> fieldErrors = new HashMap<>();      // Map luu cac loi validation con
+        Map<String, String> fieldErrors = new HashMap<>();
 
-        e.getBindingResult().getFieldErrors()       // Truy xuat danh sach loi
+        e.getBindingResult().getFieldErrors()
                 .forEach(err -> {
                             assert err.getDefaultMessage() != null;
                             fieldErrors.merge(
@@ -85,7 +85,7 @@ public class GlobalExceptionHandler {
                                     err.getDefaultMessage(),
                                     (a, b) -> (a + "; " + b)
                             );
-                        }  // Day cac loi vao map fieldErrors
+                        }
                 );
 
         ValidationErrorResponse res = new ValidationErrorResponse(
@@ -99,8 +99,6 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(res, HttpStatus.BAD_REQUEST);
     }
 
-    // Bat cac loi khi ghi du lieu vao database
-    // Chi goi khi co loi tu database, khong tu throw trong code
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleDataIntegrityViolationException(
             DataIntegrityViolationException e,
@@ -209,13 +207,26 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(res, HttpStatus.CONFLICT);
     }
 
-    // Fallback ve 500 cho cac exception khac
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ResponseEntity<ErrorResponse> handlePropertyReferenceException(
+            PropertyReferenceException e,
+            HttpServletRequest request
+    ) {
+        ErrorResponse res = new ErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                e.getMessage(),
+                request.getRequestURI(),
+                LocalDateTime.now()
+        );
+        return new ResponseEntity<>(res, HttpStatus.BAD_REQUEST);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpectedException(
             Exception e,
             HttpServletRequest request
     ) {
-        // Ghi log he thong
         log.error("Unexpected error: ", e);
 
         ErrorResponse res = new ErrorResponse(

@@ -16,7 +16,5 @@ public record UpdateVariantRequest(
 
         @PositiveOrZero(message = "Price must not be negative")
         BigDecimal price
-
-        // Khong cho doi product gan voi variant
 ) {
 }

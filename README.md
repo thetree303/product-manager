@@ -186,7 +186,7 @@ erDiagram
 
 ### Sản phẩm & Biến thể (`Product` & `Variant`)
 
-1. Mỗi sản phẩm khi tạo bắt buộc phải có ít nhất 1 biến thể (`variants` không rỗng); trạng thái mặc định là `active` nếu
+1. Mỗi sản phẩm khi tạo bắt buộc phải có ít nhất 1 biến thể (`variants` không rỗng); trạng thái mặc định là `draft` nếu
    không truyền.
 2. `sku` phải là duy nhất cả trong cùng một request tạo sản phẩm lẫn trên toàn bộ cơ sở dữ liệu.
 3. Không thể thêm biến thể mới vào sản phẩm có trạng thái `archived`.

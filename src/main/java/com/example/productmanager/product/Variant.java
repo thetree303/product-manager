@@ -1,5 +1,6 @@
 package com.example.productmanager.product;
 
+import com.example.productmanager.common.exception.BusinessException;
 import com.example.productmanager.inventory.InventoryItem;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -22,10 +23,9 @@ public class Variant {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Ánh xạ N-1 với Product. Variant là bên nắm giữ FK
     @ManyToOne(
-            fetch = FetchType.LAZY,    // Chỉ lấy dữ liệu product khi cần
-            optional = false           // Quan hệ không được phép null
+            fetch = FetchType.LAZY,
+            optional = false
     )
     @JoinColumn(
             name = "product_id",
@@ -33,7 +33,7 @@ public class Variant {
     )
     private Product product;
 
-    // Anh xa 1-1 voi inventory item
+    @Setter
     @OneToOne(mappedBy = "variant")
     private InventoryItem inventoryItem;
 
@@ -58,8 +58,57 @@ public class Variant {
     @UpdateTimestamp
     private Instant updatedAt;
 
-    // Version để triển khai optimistic lock
     @Column(name = "version", nullable = false)
     @Version
     private Long version;
+
+    public Variant(
+            String sku,
+            String name,
+            String description,
+            BigDecimal price,
+            Product product
+    ) {
+        this.sku = sku;
+        this.name = name;
+        this.description = description;
+        this.price = price;
+        this.product = product;
+    }
+
+    public void update(
+            String sku,
+            String name,
+            String description,
+            BigDecimal price
+    ) {
+        boolean modified = false;
+
+        if (sku != null && !sku.isBlank()) {
+            this.sku = sku;
+            modified = true;
+        }
+
+        if (name != null && !name.isBlank()) {
+            this.name = name;
+            modified = true;
+        }
+
+        if (description != null) {
+            this.description = description;
+            modified = true;
+        }
+
+        if (price != null) {
+            if (price.compareTo(BigDecimal.ZERO) < 0)
+                throw new BusinessException("Price cannot be negative");
+
+            this.price = price;
+            modified = true;
+        }
+
+        if (modified) {
+            this.updatedAt = Instant.now();
+        }
+    }
 }

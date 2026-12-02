@@ -15,7 +15,6 @@ public record LocationResponse(
         Instant createdAt,
         Instant updatedAt
 ) {
-    // Constructor mapping truc tiep entity sang dto
     public LocationResponse(Location location) {
         this(
                 location.getId(),

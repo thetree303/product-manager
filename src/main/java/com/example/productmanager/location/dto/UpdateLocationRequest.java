@@ -13,7 +13,5 @@ public record UpdateLocationRequest(
         String description,
 
         LocationStatus status
-
-        // Khong update trang thai mac dinh, ta tach thanh API rieng
 ) {
 }

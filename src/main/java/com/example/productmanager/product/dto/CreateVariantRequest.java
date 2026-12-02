@@ -22,7 +22,6 @@ public record CreateVariantRequest(
         @PositiveOrZero(message = "Price must not be negative")
         BigDecimal price,
 
-        // Cac thuoc tinh cho inventory item
         @NotNull(message = "Cost Price is not empty")
         @PositiveOrZero(message = "Cost Price must not be negative")
         BigDecimal costPrice,

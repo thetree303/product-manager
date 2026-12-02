@@ -3,6 +3,7 @@ package com.example.productmanager.product;
 import com.example.productmanager.product.dto.CreateProductRequest;
 import com.example.productmanager.product.dto.ProductResponse;
 import com.example.productmanager.product.dto.UpdateProductRequest;
+import com.example.productmanager.product.dto.UpdateProductResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -41,11 +42,11 @@ public class ProductController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<ProductResponse> update(
+    public ResponseEntity<UpdateProductResponse> update(
             @PathVariable Long id,
             @Valid @RequestBody UpdateProductRequest req
     ) {
-        ProductResponse res = productService.update(id, req);
+        UpdateProductResponse res = productService.update(id, req);
         return ResponseEntity.status(HttpStatus.OK).body(res);
     }
 }

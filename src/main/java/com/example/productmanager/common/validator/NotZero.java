@@ -12,8 +12,7 @@ import java.lang.annotation.*;
 public @interface NotZero {
     String message() default "Value must not be zero";
 
-    // Thuoc tinh bat buoc theo chuan bean validation
-    Class<?>[] groups() default {};     // 	Hỗ trợ nhóm validation
+    Class<?>[] groups() default {};
 
-    Class<? extends Payload>[] payload() default {};    // Metadata bổ sung cho validation
+    Class<? extends Payload>[] payload() default {};
 }

@@ -40,8 +40,8 @@ public class VariantController {
             @PathVariable Long productId,
             @RequestBody @Valid CreateVariantRequest req
     ) {
-        Variant res = variantService.create(productId, req);
-        return ResponseEntity.status(HttpStatus.CREATED).body(new VariantResponse(res));
+        VariantResponse res = variantService.createSeparate(productId, req);
+        return ResponseEntity.status(HttpStatus.CREATED).body(res);
     }
 
     @PatchMapping("/variants/{id}")

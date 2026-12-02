@@ -2,7 +2,11 @@ package com.example.productmanager.product;
 
 import com.example.productmanager.common.exception.DuplicateResourceException;
 import com.example.productmanager.common.exception.ResourceNotFoundException;
+import com.example.productmanager.location.Location;
+import com.example.productmanager.location.LocationRepository;
 import com.example.productmanager.product.dto.*;
+import com.example.productmanager.product.mapper.ProductMapper;
+import com.example.productmanager.product.mapper.VariantMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,87 +21,85 @@ import java.util.stream.Collectors;
 public class ProductService {
     private final ProductRepository productRepository;
     private final VariantRepository variantRepository;
+    private final LocationRepository locationRepository;
+
     private final VariantService variantService;
 
-    // Them moi mat hang
+    private final ProductMapper productMapper;
+    private final VariantMapper variantMapper;
+
     @Transactional
     public ProductResponse create(CreateProductRequest req) {
-        // Kiem tra trung SKU
         validatingSku(req.variants());
 
-        // Tao moi va luu san pham
-        Product product = new Product();
-        product.setName(req.name());
-        product.setDescription(req.description());
-        if (req.status() != null) {
-            product.setStatus(req.status());
-        }
+        Product product = new Product(
+                req.name(),
+                req.description(),
+                req.status()
+        );
         Product savedProduct = productRepository.save(product);
 
-        // Them lan luot cac variant
-        List<Variant> variants = new ArrayList<>();
+        Location defaultLocation = locationRepository.findByDefaultLocationTrue().orElse(null);
         req.variants().forEach(v -> {
-            Variant newVariant = variantService.create(savedProduct.getId(), v);
-            variants.add(newVariant);
+            Variant newVariant = variantService.create(savedProduct, defaultLocation, v);
+            savedProduct.addVariants(newVariant);
         });
 
-        savedProduct.setVariants(variants);
-        return new ProductResponse(
+        return productMapper.toResponse(
                 savedProduct,
-                variants.stream()
-                        .map(VariantResponse::new)
+                savedProduct.getVariants().stream()
+                        .map(variantMapper::toResponse)
                         .collect(Collectors.toList())
         );
     }
 
-    // Helper kiem tra trung SKU trong danh sach variant
-    private boolean validatingSku(List<CreateVariantRequest> variants) {
+    void validatingSku(List<CreateVariantRequest> variants) {
         Set<String> skuSet = new HashSet<>();
         for (CreateVariantRequest variant : variants) {
             if (!skuSet.add(variant.sku())) {
                 throw new DuplicateResourceException("SKU duplicated in variant list");
             }
         }
-        List<Variant> existing = variantRepository.findBySkuIn(
+        List<String> existing = variantRepository.findExistingSkus(
                 variants.stream().map(CreateVariantRequest::sku).toList()
         );
         if (!existing.isEmpty()) {
             throw new DuplicateResourceException("One or more SKUs already exist");
         }
-        return true;
     }
 
-    // Lay danh sach tat ca mat hang, su dung truy van 2 buoc tranh N+1
     @Transactional(readOnly = true)
     public Page<ProductResponse> findAll(Pageable pageable) {
-        // Buoc 1: Truy van toan bo san pham
         Page<Product> page = productRepository.findAll(pageable);
-        Collection<Product> products = page.getContent();
+        if (page.isEmpty()) {
+            return page.map(p -> productMapper.toResponse(p, List.of()));
+        }
 
-        // Lay danh sach cac product id
-        Collection<Long> productIds = products.stream().map(Product::getId).toList();
+        Collection<Long> productIds = page
+                .getContent()
+                .stream()
+                .map(Product::getId)
+                .toList();
 
-        // Buoc 2: Truy van toan bo variant cua san pham co id trong list tren
-        Collection<Variant> variants = variantRepository.findByProductIdIn(productIds);
-
-        // Ghep cac variant vao product tuong ung
-        Map<Long, List<VariantResponse>> variantMap = variants.stream()
-                .collect(Collectors.groupingBy(v -> v.getProduct().getId(),
-                                Collectors.mapping(
-                                        VariantResponse::new, Collectors.toList()
-                                )
+        Map<Long, List<VariantResponse>> variantMap = variantRepository
+                .findByProductIdIn(productIds)
+                .stream()
+                .collect(Collectors.groupingBy(
+                        v -> v.getProduct().getId(),
+                        Collectors.mapping(
+                                variantMapper::toResponse,
+                                Collectors.toList()
                         )
-                );
+                ));
 
         return page.map(p -> {
-            return new ProductResponse(
+            return productMapper.toResponse(
                     p,
                     variantMap.getOrDefault(p.getId(), List.of())
             );
         });
     }
 
-    // Lay cu the 1 mat hang
     @Transactional(readOnly = true)
     public ProductResponse findById(Long id) {
         Product product = productRepository.findById(id)
@@ -106,36 +108,23 @@ public class ProductService {
         List<VariantResponse> variants = variantRepository
                 .findByProductId(id)
                 .stream()
-                .map(VariantResponse::new)
+                .map(variantMapper::toResponse)
                 .toList();
 
-        return new ProductResponse(product, variants);
+        return productMapper.toResponse(product, variants);
     }
 
-    // Cap nhat mat hang
     @Transactional
-    public ProductResponse update(Long id, UpdateProductRequest req) {
+    public UpdateProductResponse update(Long id, UpdateProductRequest req) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
 
-        if (req.name() != null) {
-            product.setName(req.name());
-        }
-
-        if (req.description() != null) {
-            product.setDescription(req.description());
-        }
-
-        if (req.status() != null) {
-            product.setStatus(req.status());
-        }
-
-        Product savedProduct = productRepository.save(product);
-        return new ProductResponse(
-                savedProduct,
-                savedProduct.getVariants()
-                        .stream()
-                        .map(VariantResponse::new)
-                        .toList());
+        product.update(
+                req.name(),
+                req.description(),
+                req.status()
+        );
+        productRepository.flush();
+        return productMapper.toUpdateResponse(product);
     }
 }
