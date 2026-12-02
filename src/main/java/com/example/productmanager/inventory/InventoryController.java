@@ -1,8 +1,6 @@
 package com.example.productmanager.inventory;
 
 import com.example.productmanager.inventory.dto.*;
-import com.example.productmanager.inventory.mapper.InventoryAdjustmentMapper;
-import com.example.productmanager.inventory.mapper.InventoryLevelMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -21,17 +19,14 @@ public class InventoryController {
     private final InventoryLevelService inventoryLevelService;
     private final InventoryAdjustmentService inventoryAdjustmentService;
 
-    private final InventoryLevelMapper inventoryLevelMapper;
-    private final InventoryAdjustmentMapper inventoryAdjustmentMapper;
-
     @PostMapping("/connect")
     public ResponseEntity<InventoryLevelResponse> connectInventoryItem(
             @RequestBody @Valid InventoryConnectRequest req
     ) {
-        InventoryLevel res = inventoryLevelService.connect(req.inventoryItemId(), req.locationId());
+        InventoryLevelResponse res = inventoryLevelService.connect(req.inventoryItemId(), req.locationId());
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(inventoryLevelMapper.toResponse(res));
+                .body(res);
     }
 
     @GetMapping()
@@ -65,10 +60,10 @@ public class InventoryController {
     public ResponseEntity<InventoryAdjustmentResponse> adjustInventoryItem(
             @Valid @RequestBody InventoryAdjustmentRequest req
     ) {
-        InventoryAdjustment res = inventoryAdjustmentService.create(req);
+        InventoryAdjustmentResponse res = inventoryAdjustmentService.create(req);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(inventoryAdjustmentMapper.toResponse(res));
+                .body(res);
     }
 
     @PatchMapping("/items/{id}")

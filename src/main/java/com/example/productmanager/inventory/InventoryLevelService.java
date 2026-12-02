@@ -20,7 +20,7 @@ public class InventoryLevelService {
     private final InventoryLevelMapper inventoryLevelMapper;
 
     @Transactional
-    public InventoryLevel connect(
+    public InventoryLevelResponse connect(
             Long inventoryItemId,
             Long locationId
     ) {
@@ -29,10 +29,9 @@ public class InventoryLevelService {
         Location location = locationRepository.findById(locationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Location Not Found"));
 
-        return inventoryLevelRepository.save(new InventoryLevel(
-                inventoryItem,
-                location
-        ));
+        return inventoryLevelMapper.toResponse(
+                inventoryLevelRepository.save(new InventoryLevel(inventoryItem, location))
+        );
     }
 
     @Transactional(readOnly = true)

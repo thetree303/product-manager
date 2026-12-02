@@ -27,7 +27,7 @@ public class InventoryAdjustmentService {
     private final InventoryAdjustmentMapper inventoryAdjustmentMapper;
 
     @Transactional
-    public InventoryAdjustment create(InventoryAdjustmentRequest req) {
+    public InventoryAdjustmentResponse create(InventoryAdjustmentRequest req) {
         if (inventoryAdjustmentRepository.existsByRequestId(req.requestId())) {
             throw new DuplicateResourceException("Request ID already exists");
         }
@@ -64,7 +64,9 @@ public class InventoryAdjustmentService {
                 req.reason(),
                 req.note()
         );
-        return inventoryAdjustmentRepository.save(inventoryAdjustment);
+        return inventoryAdjustmentMapper.toResponse(
+                inventoryAdjustmentRepository.save(inventoryAdjustment)
+        );
     }
 
 

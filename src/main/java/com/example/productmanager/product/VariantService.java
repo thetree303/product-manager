@@ -52,7 +52,7 @@ public class VariantService {
     }
 
     @Transactional
-    public VariantResponse createSeparate(Long productId, CreateVariantRequest req) {
+    public VariantResponse createIndividual(Long productId, CreateVariantRequest req) {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
 

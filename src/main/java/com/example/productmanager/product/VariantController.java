@@ -40,7 +40,7 @@ public class VariantController {
             @PathVariable Long productId,
             @RequestBody @Valid CreateVariantRequest req
     ) {
-        VariantResponse res = variantService.createSeparate(productId, req);
+        VariantResponse res = variantService.createIndividual(productId, req);
         return ResponseEntity.status(HttpStatus.CREATED).body(res);
     }
 
