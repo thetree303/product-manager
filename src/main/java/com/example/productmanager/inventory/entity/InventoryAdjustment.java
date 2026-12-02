@@ -1,6 +1,7 @@
-package com.example.productmanager.inventory;
+package com.example.productmanager.inventory.entity;
 
-import com.example.productmanager.location.Location;
+import com.example.productmanager.inventory.enums.InventoryAdjustmentReason;
+import com.example.productmanager.location.entity.Location;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;

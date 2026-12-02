@@ -1,9 +1,10 @@
-package com.example.productmanager.product;
+package com.example.productmanager.product.controller;
 
 import com.example.productmanager.product.dto.CreateProductRequest;
 import com.example.productmanager.product.dto.ProductResponse;
 import com.example.productmanager.product.dto.UpdateProductRequest;
 import com.example.productmanager.product.dto.UpdateProductResponse;
+import com.example.productmanager.product.service.ProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

@@ -1,12 +1,16 @@
-package com.example.productmanager.product;
+package com.example.productmanager.product.service;
 
 import com.example.productmanager.common.exception.DuplicateResourceException;
 import com.example.productmanager.common.exception.ResourceNotFoundException;
-import com.example.productmanager.location.Location;
-import com.example.productmanager.location.LocationRepository;
+import com.example.productmanager.location.entity.Location;
+import com.example.productmanager.location.repository.LocationRepository;
 import com.example.productmanager.product.dto.*;
+import com.example.productmanager.product.entity.Product;
+import com.example.productmanager.product.entity.Variant;
 import com.example.productmanager.product.mapper.ProductMapper;
 import com.example.productmanager.product.mapper.VariantMapper;
+import com.example.productmanager.product.repository.ProductRepository;
+import com.example.productmanager.product.repository.VariantRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

@@ -1,8 +1,9 @@
-package com.example.productmanager.location;
+package com.example.productmanager.location.controller;
 
 import com.example.productmanager.location.dto.CreateLocationRequest;
 import com.example.productmanager.location.dto.LocationResponse;
 import com.example.productmanager.location.dto.UpdateLocationRequest;
+import com.example.productmanager.location.service.LocationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

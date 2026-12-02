@@ -1,8 +1,9 @@
-package com.example.productmanager.product;
+package com.example.productmanager.product.controller;
 
 import com.example.productmanager.product.dto.CreateVariantRequest;
 import com.example.productmanager.product.dto.UpdateVariantRequest;
 import com.example.productmanager.product.dto.VariantResponse;
+import com.example.productmanager.product.service.VariantService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

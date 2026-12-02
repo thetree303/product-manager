@@ -1,7 +1,7 @@
 package com.example.productmanager.location.dto;
 
-import com.example.productmanager.location.Location;
-import com.example.productmanager.location.LocationStatus;
+import com.example.productmanager.location.entity.Location;
+import com.example.productmanager.location.enums.LocationStatus;
 
 import java.time.Instant;
 

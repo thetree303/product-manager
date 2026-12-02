@@ -1,6 +1,6 @@
 package com.example.productmanager.inventory.dto;
 
-import com.example.productmanager.inventory.InventoryAdjustmentReason;
+import com.example.productmanager.inventory.enums.InventoryAdjustmentReason;
 
 import java.time.Instant;
 

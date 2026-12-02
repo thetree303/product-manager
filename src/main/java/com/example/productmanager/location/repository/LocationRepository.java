@@ -1,5 +1,6 @@
-package com.example.productmanager.location;
+package com.example.productmanager.location.repository;
 
+import com.example.productmanager.location.entity.Location;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

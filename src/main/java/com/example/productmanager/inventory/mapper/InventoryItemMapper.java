@@ -1,7 +1,7 @@
 package com.example.productmanager.inventory.mapper;
 
-import com.example.productmanager.inventory.InventoryItem;
 import com.example.productmanager.inventory.dto.InventoryItemResponse;
+import com.example.productmanager.inventory.entity.InventoryItem;
 import lombok.NoArgsConstructor;
 import org.springframework.stereotype.Component;
 

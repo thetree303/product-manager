@@ -1,6 +1,9 @@
-package com.example.productmanager.inventory;
+package com.example.productmanager.inventory.controller;
 
 import com.example.productmanager.inventory.dto.*;
+import com.example.productmanager.inventory.service.InventoryAdjustmentService;
+import com.example.productmanager.inventory.service.InventoryItemService;
+import com.example.productmanager.inventory.service.InventoryLevelService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

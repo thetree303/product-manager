@@ -1,7 +1,7 @@
-package com.example.productmanager.product;
+package com.example.productmanager.product.entity;
 
 import com.example.productmanager.common.exception.BusinessException;
-import com.example.productmanager.inventory.InventoryItem;
+import com.example.productmanager.inventory.entity.InventoryItem;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Getter;

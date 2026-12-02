@@ -1,6 +1,7 @@
-package com.example.productmanager.product;
+package com.example.productmanager.product.entity;
 
 import com.example.productmanager.common.exception.BusinessException;
+import com.example.productmanager.product.enums.ProductStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

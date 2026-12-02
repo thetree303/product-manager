@@ -1,12 +1,16 @@
-package com.example.productmanager.inventory;
+package com.example.productmanager.inventory.service;
 
 import com.example.productmanager.common.exception.ResourceNotFoundException;
 import com.example.productmanager.inventory.dto.InventoryItemResponse;
 import com.example.productmanager.inventory.dto.UpdateInventoryItemRequest;
+import com.example.productmanager.inventory.entity.InventoryItem;
+import com.example.productmanager.inventory.entity.InventoryLevel;
 import com.example.productmanager.inventory.mapper.InventoryItemMapper;
-import com.example.productmanager.location.Location;
-import com.example.productmanager.product.ProductStatus;
-import com.example.productmanager.product.Variant;
+import com.example.productmanager.inventory.repository.InventoryItemRepository;
+import com.example.productmanager.inventory.repository.InventoryLevelRepository;
+import com.example.productmanager.location.entity.Location;
+import com.example.productmanager.product.entity.Variant;
+import com.example.productmanager.product.enums.ProductStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

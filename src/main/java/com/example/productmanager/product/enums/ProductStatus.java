@@ -1,4 +1,4 @@
-package com.example.productmanager.location;
+package com.example.productmanager.product.enums;
 
 import com.example.productmanager.common.exception.BusinessException;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -8,16 +8,17 @@ import lombok.RequiredArgsConstructor;
 
 @Getter
 @RequiredArgsConstructor
-public enum LocationStatus {
+public enum ProductStatus {
+    DRAFT("draft"),
     ACTIVE("active"),
-    INACTIVE("inactive");
+    ARCHIVED("archived");
 
     @JsonValue
     private final String value;
 
     @JsonCreator
-    public static LocationStatus fromValue(String value) {
-        for (LocationStatus status : LocationStatus.values()) {
+    public static ProductStatus fromValue(String value) {
+        for (ProductStatus status : ProductStatus.values()) {
             if (status.value.equals(value)) {
                 return status;
             }

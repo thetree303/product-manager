@@ -1,6 +1,6 @@
 package com.example.productmanager.location.dto;
 
-import com.example.productmanager.location.LocationStatus;
+import com.example.productmanager.location.enums.LocationStatus;
 import jakarta.validation.constraints.Size;
 
 public record UpdateLocationRequest(

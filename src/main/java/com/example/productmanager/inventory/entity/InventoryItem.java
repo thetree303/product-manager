@@ -1,6 +1,6 @@
-package com.example.productmanager.inventory;
+package com.example.productmanager.inventory.entity;
 
-import com.example.productmanager.product.Variant;
+import com.example.productmanager.product.entity.Variant;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Getter;

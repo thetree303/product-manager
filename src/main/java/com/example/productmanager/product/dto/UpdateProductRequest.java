@@ -1,6 +1,6 @@
 package com.example.productmanager.product.dto;
 
-import com.example.productmanager.product.ProductStatus;
+import com.example.productmanager.product.enums.ProductStatus;
 import jakarta.validation.constraints.Size;
 
 public record UpdateProductRequest(

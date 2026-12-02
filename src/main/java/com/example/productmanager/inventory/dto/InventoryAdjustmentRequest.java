@@ -1,7 +1,7 @@
 package com.example.productmanager.inventory.dto;
 
 import com.example.productmanager.common.validator.NotZero;
-import com.example.productmanager.inventory.InventoryAdjustmentReason;
+import com.example.productmanager.inventory.enums.InventoryAdjustmentReason;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;

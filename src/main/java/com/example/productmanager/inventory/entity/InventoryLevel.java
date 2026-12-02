@@ -1,9 +1,9 @@
-package com.example.productmanager.inventory;
+package com.example.productmanager.inventory.entity;
 
 import com.example.productmanager.common.exception.BusinessException;
-import com.example.productmanager.location.Location;
-import com.example.productmanager.location.LocationStatus;
-import com.example.productmanager.product.ProductStatus;
+import com.example.productmanager.location.entity.Location;
+import com.example.productmanager.location.enums.LocationStatus;
+import com.example.productmanager.product.enums.ProductStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import lombok.Getter;

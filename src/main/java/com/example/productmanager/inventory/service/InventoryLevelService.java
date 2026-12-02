@@ -1,10 +1,14 @@
-package com.example.productmanager.inventory;
+package com.example.productmanager.inventory.service;
 
 import com.example.productmanager.common.exception.ResourceNotFoundException;
 import com.example.productmanager.inventory.dto.InventoryLevelResponse;
+import com.example.productmanager.inventory.entity.InventoryItem;
+import com.example.productmanager.inventory.entity.InventoryLevel;
 import com.example.productmanager.inventory.mapper.InventoryLevelMapper;
-import com.example.productmanager.location.Location;
-import com.example.productmanager.location.LocationRepository;
+import com.example.productmanager.inventory.repository.InventoryItemRepository;
+import com.example.productmanager.inventory.repository.InventoryLevelRepository;
+import com.example.productmanager.location.entity.Location;
+import com.example.productmanager.location.repository.LocationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

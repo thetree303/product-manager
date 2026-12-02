@@ -1,4 +1,4 @@
-package com.example.productmanager.inventory;
+package com.example.productmanager.inventory.enums;
 
 import com.example.productmanager.common.exception.BusinessException;
 import com.fasterxml.jackson.annotation.JsonCreator;

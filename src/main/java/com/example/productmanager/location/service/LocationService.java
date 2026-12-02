@@ -1,4 +1,4 @@
-package com.example.productmanager.location;
+package com.example.productmanager.location.service;
 
 import com.example.productmanager.common.exception.BusinessException;
 import com.example.productmanager.common.exception.DuplicateResourceException;
@@ -6,6 +6,9 @@ import com.example.productmanager.common.exception.ResourceNotFoundException;
 import com.example.productmanager.location.dto.CreateLocationRequest;
 import com.example.productmanager.location.dto.LocationResponse;
 import com.example.productmanager.location.dto.UpdateLocationRequest;
+import com.example.productmanager.location.entity.Location;
+import com.example.productmanager.location.enums.LocationStatus;
+import com.example.productmanager.location.repository.LocationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

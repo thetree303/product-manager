@@ -1,7 +1,7 @@
 package com.example.productmanager.product.mapper;
 
-import com.example.productmanager.product.Variant;
 import com.example.productmanager.product.dto.VariantResponse;
+import com.example.productmanager.product.entity.Variant;
 import lombok.NoArgsConstructor;
 import org.springframework.stereotype.Component;
 
