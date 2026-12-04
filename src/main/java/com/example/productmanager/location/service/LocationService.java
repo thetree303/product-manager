@@ -8,6 +8,7 @@ import com.example.productmanager.location.dto.LocationResponse;
 import com.example.productmanager.location.dto.UpdateLocationRequest;
 import com.example.productmanager.location.entity.Location;
 import com.example.productmanager.location.enums.LocationStatus;
+import com.example.productmanager.location.mapper.LocationMapper;
 import com.example.productmanager.location.repository.LocationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -19,6 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class LocationService {
     private final LocationRepository locationRepository;
+
+    private final LocationMapper locationMapper;
 
     @Transactional
     public LocationResponse create(CreateLocationRequest req) {
@@ -41,7 +44,7 @@ public class LocationService {
         );
 
         Location savedLocation = locationRepository.save(location);
-        return new LocationResponse(savedLocation);
+        return locationMapper.toResponse(savedLocation);
     }
 
     private void unsetCurrentDefaultLocation() {
@@ -56,21 +59,21 @@ public class LocationService {
     public Page<LocationResponse> findAll(Pageable pageable) {
         return locationRepository
                 .findAll(pageable)
-                .map(LocationResponse::new);
+                .map(locationMapper::toResponse);
     }
 
     @Transactional(readOnly = true)
     public LocationResponse findById(Long id) {
         Location location = locationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Location not found"));
-        return new LocationResponse(location);
+        return locationMapper.toResponse(location);
     }
 
     @Transactional(readOnly = true)
     public LocationResponse findByCode(String code) {
         Location location = locationRepository.findByCode(code)
                 .orElseThrow(() -> new ResourceNotFoundException("Location not found"));
-        return new LocationResponse(location);
+        return locationMapper.toResponse(location);
     }
 
     @Transactional
@@ -91,7 +94,7 @@ public class LocationService {
                 req.status()
         );
         locationRepository.flush();
-        return new LocationResponse(location);
+        return locationMapper.toResponse(location);
     }
 
     @Transactional
@@ -104,13 +107,13 @@ public class LocationService {
         }
 
         if (Boolean.TRUE.equals(newDefault.getDefaultLocation())) {
-            return new LocationResponse(newDefault);
+            return locationMapper.toResponse(newDefault);
         }
 
         unsetCurrentDefaultLocation();
         newDefault.setDefaultLocation(true);
         locationRepository.flush();                 // Flush de tranh bi loi unique index
-        return new LocationResponse(newDefault);
+        return locationMapper.toResponse(newDefault);
     }
 }
 

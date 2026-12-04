@@ -46,7 +46,7 @@ public class ProductService {
         Location defaultLocation = locationRepository.findByDefaultLocationTrue().orElse(null);
         req.variants().forEach(v -> {
             Variant newVariant = variantService.create(savedProduct, defaultLocation, v);
-            savedProduct.addVariants(newVariant);
+            savedProduct.addVariant(newVariant);
         });
 
         return productMapper.toResponse(

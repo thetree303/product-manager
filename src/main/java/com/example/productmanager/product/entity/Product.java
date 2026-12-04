@@ -66,7 +66,7 @@ public class Product {
         return Collections.unmodifiableList(variants);
     }
 
-    public void addVariants(Variant variant) {
+    public void addVariant(Variant variant) {
         if (variant == null) throw new BusinessException("Variant cannot be null");
 
         if (!variants.contains(variant)) {
