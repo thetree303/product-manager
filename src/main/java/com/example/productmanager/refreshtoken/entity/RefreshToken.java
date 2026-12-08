@@ -1,8 +1,9 @@
-package com.example.productmanager.auth.entity;
+package com.example.productmanager.refreshtoken.entity;
 
 import com.example.productmanager.user.entity.User;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Size;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
@@ -10,7 +11,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.time.Instant;
 
 @Getter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 @Table(
         name = "refresh_tokens",
@@ -44,7 +45,7 @@ public class RefreshToken {
     @Column(name = "revoked_at")
     private Instant revokedAt;
 
-    @Column(name = "created_at", nullable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     @CreationTimestamp
     private Instant createdAt;
 
