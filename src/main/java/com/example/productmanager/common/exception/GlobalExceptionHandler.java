@@ -8,6 +8,8 @@ import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.*;
 import org.springframework.lang.Nullable;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -44,8 +46,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler({
             ResourceNotFoundException.class,
             DuplicateResourceException.class,
-            BusinessException.class,
-            InvalidTokenException.class
+            BusinessException.class
     })
     public ResponseEntity<ErrorResponse> handleBusinessException(
             Exception ex,
@@ -56,15 +57,44 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             status = HttpStatus.CONFLICT;
         } else if (ex instanceof ResourceNotFoundException) {
             status = HttpStatus.NOT_FOUND;
-        } else if (ex instanceof BusinessException) {
-            status = HttpStatus.BAD_REQUEST;
         } else {
-            status = HttpStatus.UNAUTHORIZED;
+            status = HttpStatus.BAD_REQUEST;
         }
 
         ErrorResponse response = buildErrorResponse(
                 status,
                 ex.getMessage(),
+                extractPath(request)
+        );
+
+        return ResponseEntity.status(status).body(response);
+    }
+
+    // Handle authentication & authorization exceptions
+    @ExceptionHandler({
+            AccessDeniedException.class,
+            AuthenticationException.class,
+            InvalidTokenException.class
+    })
+    public ResponseEntity<ErrorResponse> handleAuthException(
+            Exception ex,
+            WebRequest request
+    ) {
+        HttpStatus status;
+        String message;
+        if (ex instanceof AuthenticationException ||
+                ex instanceof InvalidTokenException
+        ) {
+            status = HttpStatus.UNAUTHORIZED;
+            message = "Authentication failed";
+        } else {
+            status = HttpStatus.FORBIDDEN;
+            message = "Access denied";
+        }
+
+        ErrorResponse response = buildErrorResponse(
+                status,
+                message,
                 extractPath(request)
         );
 
