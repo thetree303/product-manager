@@ -1,4 +1,4 @@
-package com.example.productmanager.refreshtoken.entity;
+package com.example.productmanager.auth.entity;
 
 import com.example.productmanager.user.entity.User;
 import jakarta.persistence.*;

@@ -44,7 +44,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler({
             ResourceNotFoundException.class,
             DuplicateResourceException.class,
-            BusinessException.class
+            BusinessException.class,
+            InvalidTokenException.class
     })
     public ResponseEntity<ErrorResponse> handleBusinessException(
             Exception ex,
@@ -55,8 +56,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             status = HttpStatus.CONFLICT;
         } else if (ex instanceof ResourceNotFoundException) {
             status = HttpStatus.NOT_FOUND;
-        } else {
+        } else if (ex instanceof BusinessException) {
             status = HttpStatus.BAD_REQUEST;
+        } else {
+            status = HttpStatus.UNAUTHORIZED;
         }
 
         ErrorResponse response = buildErrorResponse(
