@@ -48,4 +48,27 @@ public class Customer {
     public Customer(User user) {
         this.user = user;
     }
+
+    public void update(
+            String fullName,
+            String phone,
+            String email,
+            String address
+    ) {
+        if (fullName != null && !fullName.isBlank()) {
+            this.fullName = fullName;
+        }
+
+        if (phone != null && !phone.isBlank()) {
+            this.phone = phone;
+        }
+
+        if (email != null && !email.isBlank()) {
+            this.email = email;
+        }
+
+        if (address != null && !address.isBlank()) {
+            this.address = address;
+        }
+    }
 }

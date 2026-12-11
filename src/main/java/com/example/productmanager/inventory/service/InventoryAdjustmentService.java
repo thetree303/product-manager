@@ -14,6 +14,8 @@ import com.example.productmanager.inventory.repository.InventoryLevelRepository;
 import com.example.productmanager.location.entity.Location;
 import com.example.productmanager.location.enums.LocationStatus;
 import com.example.productmanager.product.enums.ProductStatus;
+import com.example.productmanager.user.entity.User;
+import com.example.productmanager.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -25,11 +27,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class InventoryAdjustmentService {
     private final InventoryLevelRepository inventoryLevelRepository;
     private final InventoryAdjustmentRepository inventoryAdjustmentRepository;
+    private final UserRepository userRepository;
 
     private final InventoryAdjustmentMapper inventoryAdjustmentMapper;
 
     @Transactional
-    public InventoryAdjustmentResponse create(InventoryAdjustmentRequest req) {
+    public InventoryAdjustmentResponse create(InventoryAdjustmentRequest req, Long actorId) {
         if (inventoryAdjustmentRepository.existsByRequestId(req.requestId())) {
             throw new DuplicateResourceException("Request ID already exists");
         }
@@ -37,6 +40,8 @@ public class InventoryAdjustmentService {
         InventoryLevel inventoryLevel = inventoryLevelRepository
                 .findByInventoryItemIdAndLocationId(req.inventoryItemId(), req.locationId())
                 .orElseThrow(() -> new ResourceNotFoundException("Inventory level for adjustment not found"));
+
+        User actor = userRepository.getReferenceById(actorId);
 
         InventoryItem inventoryItem = inventoryLevel.getInventoryItem();
         Location location = inventoryLevel.getLocation();
@@ -58,6 +63,7 @@ public class InventoryAdjustmentService {
         InventoryAdjustment inventoryAdjustment = new InventoryAdjustment(
                 inventoryItem,
                 location,
+                actor,
                 req.requestId(),
                 req.delta(),
                 onHandAfter,

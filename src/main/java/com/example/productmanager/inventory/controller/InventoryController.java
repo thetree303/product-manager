@@ -4,6 +4,7 @@ import com.example.productmanager.inventory.dto.*;
 import com.example.productmanager.inventory.service.InventoryAdjustmentService;
 import com.example.productmanager.inventory.service.InventoryItemService;
 import com.example.productmanager.inventory.service.InventoryLevelService;
+import com.example.productmanager.security.principal.CustomUserDetails;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -12,10 +13,13 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/inventory")
+@PreAuthorize("hasRole('STAFF')")
 @RequiredArgsConstructor
 public class InventoryController {
     private final InventoryItemService inventoryItemService;
@@ -61,9 +65,10 @@ public class InventoryController {
 
     @PostMapping("/adjust")
     public ResponseEntity<InventoryAdjustmentResponse> adjustInventoryItem(
-            @Valid @RequestBody InventoryAdjustmentRequest req
+            @Valid @RequestBody InventoryAdjustmentRequest req,
+            @AuthenticationPrincipal CustomUserDetails principal
     ) {
-        InventoryAdjustmentResponse res = inventoryAdjustmentService.create(req);
+        InventoryAdjustmentResponse res = inventoryAdjustmentService.create(req, principal.id());
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(res);

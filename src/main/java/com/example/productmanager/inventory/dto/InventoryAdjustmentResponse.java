@@ -13,6 +13,8 @@ public record InventoryAdjustmentResponse(
         Long locationId,
         String locationCode,
         String locationName,
+        Long actorId,
+        String actorUsername,
         String requestId,
         Long delta,
         Long onHandAfter,

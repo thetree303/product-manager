@@ -1,10 +1,10 @@
 package com.example.productmanager.security.service;
 
 import com.example.productmanager.security.mapper.CustomUserDetailsMapper;
+import com.example.productmanager.security.principal.CustomUserDetails;
 import com.example.productmanager.user.entity.User;
 import com.example.productmanager.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
@@ -18,7 +18,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     private final CustomUserDetailsMapper customUserDetailsMapper;
 
     @Override
-    public UserDetails loadUserByUsername(String username)
+    public CustomUserDetails loadUserByUsername(String username)
             throws UsernameNotFoundException {
         if (username == null || username.isBlank()) {
             throw new UsernameNotFoundException("Invalid username");
@@ -32,7 +32,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         return customUserDetailsMapper.fromUser(user);
     }
 
-    public UserDetails loadUserById(Long id)
+    public CustomUserDetails loadUserById(Long id)
             throws UsernameNotFoundException {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new UsernameNotFoundException(id.toString()));

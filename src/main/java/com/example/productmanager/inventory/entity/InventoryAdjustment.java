@@ -2,6 +2,7 @@ package com.example.productmanager.inventory.entity;
 
 import com.example.productmanager.inventory.enums.InventoryAdjustmentReason;
 import com.example.productmanager.location.entity.Location;
+import com.example.productmanager.user.entity.User;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -51,6 +52,16 @@ public class InventoryAdjustment {
     )
     private Location location;
 
+    @ManyToOne(
+            fetch = FetchType.LAZY,
+            optional = false
+    )
+    @JoinColumn(
+            name = "actor_id",
+            nullable = false
+    )
+    private User actor;
+
     @Column(name = "request_id", nullable = false, unique = true, length = 50)
     private String requestId;
 
@@ -74,6 +85,7 @@ public class InventoryAdjustment {
     public InventoryAdjustment(
             InventoryItem inventoryItem,
             Location location,
+            User actor,
             String requestId,
             Long delta,
             Long onHandAfter,
@@ -82,6 +94,7 @@ public class InventoryAdjustment {
     ) {
         this.inventoryItem = inventoryItem;
         this.location = location;
+        this.actor = actor;
         this.requestId = requestId;
         this.delta = delta;
         this.onHandAfter = onHandAfter;

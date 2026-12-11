@@ -7,10 +7,10 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface InventoryAdjustmentRepository extends JpaRepository<InventoryAdjustment, Long> {
-    @EntityGraph(attributePaths = {"inventoryItem", "location", "inventoryItem.variant"})
+    @EntityGraph(attributePaths = {"inventoryItem", "location", "inventoryItem.variant", "actor"})
     Page<InventoryAdjustment> findAll(Pageable pageable);
 
-    @EntityGraph(attributePaths = {"inventoryItem", "location", "inventoryItem.variant"})
+    @EntityGraph(attributePaths = {"inventoryItem", "location", "inventoryItem.variant", "actor"})
     Page<InventoryAdjustment> findByInventoryItemIdAndLocationId(
             Long inventoryId,
             Long locationId,

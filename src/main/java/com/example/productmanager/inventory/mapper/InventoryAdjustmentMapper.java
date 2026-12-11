@@ -18,6 +18,8 @@ public class InventoryAdjustmentMapper {
                 adjustment.getLocation().getId(),
                 adjustment.getLocation().getCode(),
                 adjustment.getLocation().getName(),
+                adjustment.getActor().getId(),
+                adjustment.getActor().getUsername(),
                 adjustment.getRequestId(),
                 adjustment.getDelta(),
                 adjustment.getOnHandAfter(),

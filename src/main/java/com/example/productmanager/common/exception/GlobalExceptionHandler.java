@@ -72,7 +72,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     // Handle authentication & authorization exceptions
     @ExceptionHandler({
-            AccessDeniedException.class,
             AuthenticationException.class,
             InvalidTokenException.class
     })
@@ -80,17 +79,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             Exception ex,
             WebRequest request
     ) {
-        HttpStatus status;
-        String message;
-        if (ex instanceof AuthenticationException ||
-                ex instanceof InvalidTokenException
-        ) {
-            status = HttpStatus.UNAUTHORIZED;
-            message = "Authentication failed";
-        } else {
-            status = HttpStatus.FORBIDDEN;
-            message = "Access denied";
-        }
+        HttpStatus status = HttpStatus.UNAUTHORIZED;
+        String message = "Authentication failed";
 
         ErrorResponse response = buildErrorResponse(
                 status,
@@ -99,6 +89,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         );
 
         return ResponseEntity.status(status).body(response);
+    }
+
+    // Throw lại cho CustomAccessDeniedHandler xử lý
+    @ExceptionHandler(AccessDeniedException.class)
+    public void handleAccessDenied(AccessDeniedException ex) {
+        throw ex;
     }
 
     // Handle database exceptions

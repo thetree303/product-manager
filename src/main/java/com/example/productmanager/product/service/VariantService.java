@@ -3,6 +3,7 @@ package com.example.productmanager.product.service;
 import com.example.productmanager.common.exception.BusinessException;
 import com.example.productmanager.common.exception.DuplicateResourceException;
 import com.example.productmanager.common.exception.ResourceNotFoundException;
+import com.example.productmanager.common.utils.PageableValidator;
 import com.example.productmanager.inventory.entity.InventoryItem;
 import com.example.productmanager.inventory.service.InventoryItemService;
 import com.example.productmanager.location.entity.Location;
@@ -22,6 +23,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Set;
+
 @Service
 @RequiredArgsConstructor
 public class VariantService {
@@ -32,8 +35,16 @@ public class VariantService {
     private final LocationRepository locationRepository;
     private final ProductRepository productRepository;
 
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
+            "id", "sku", "name", "price", "createdAt", "updatedAt"
+    );
+
     @Transactional
-    public Variant create(Product product, Location defaultLocation, CreateVariantRequest req) {
+    public Variant create(
+            Product product,
+            Location defaultLocation,
+            CreateVariantRequest req
+    ) {
         Variant newVariant = new Variant(
                 req.sku(),
                 req.name(),
@@ -79,7 +90,11 @@ public class VariantService {
     @Transactional(readOnly = true)
     public Page<VariantResponse> findAll(Pageable pageable) {
         return variantRepository
-                .findAll(pageable)
+                .findAll(PageableValidator.validate(
+                        pageable,
+                        ALLOWED_SORT_FIELDS,
+                        30
+                ))
                 .map(variantMapper::toResponse);
     }
 

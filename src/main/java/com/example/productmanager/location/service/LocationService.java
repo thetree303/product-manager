@@ -3,6 +3,7 @@ package com.example.productmanager.location.service;
 import com.example.productmanager.common.exception.BusinessException;
 import com.example.productmanager.common.exception.DuplicateResourceException;
 import com.example.productmanager.common.exception.ResourceNotFoundException;
+import com.example.productmanager.common.utils.PageableValidator;
 import com.example.productmanager.location.dto.CreateLocationRequest;
 import com.example.productmanager.location.dto.LocationResponse;
 import com.example.productmanager.location.dto.UpdateLocationRequest;
@@ -16,12 +17,17 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Set;
+
 @Service
 @RequiredArgsConstructor
 public class LocationService {
     private final LocationRepository locationRepository;
-
     private final LocationMapper locationMapper;
+
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
+            "id", "code", "name", "status", "createdAt", "updatedAt"
+    );
 
     @Transactional
     public LocationResponse create(CreateLocationRequest req) {
@@ -58,7 +64,11 @@ public class LocationService {
     @Transactional(readOnly = true)
     public Page<LocationResponse> findAll(Pageable pageable) {
         return locationRepository
-                .findAll(pageable)
+                .findAll(PageableValidator.validate(
+                        pageable,
+                        ALLOWED_SORT_FIELDS,
+                        30
+                ))
                 .map(locationMapper::toResponse);
     }
 

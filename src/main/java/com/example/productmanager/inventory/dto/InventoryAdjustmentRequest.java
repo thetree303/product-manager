@@ -12,7 +12,7 @@ public record InventoryAdjustmentRequest(
 
         @NotNull(message = "Location Id cannot be empty")
         Long locationId,
-
+        
         @NotBlank(message = "Request Id cannot be empty")
         @Size(min = 1, max = 50)
         String requestId,

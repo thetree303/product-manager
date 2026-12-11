@@ -113,4 +113,8 @@ public class JwtService {
             throw new InvalidTokenException("Invalid access token");
         }
     }
+
+    public long getAccessTokenExpirationSeconds() {
+        return jwtProperties.accessTokenExpiration().toSeconds();
+    }
 }

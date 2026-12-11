@@ -3,6 +3,7 @@ package com.example.productmanager.auth.filter;
 import com.example.productmanager.auth.dto.AccessTokenClaims;
 import com.example.productmanager.auth.service.JwtService;
 import com.example.productmanager.common.exception.InvalidTokenException;
+import com.example.productmanager.security.principal.CustomUserDetails;
 import com.example.productmanager.security.service.CustomUserDetailsService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -15,7 +16,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -43,10 +43,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (SecurityContextHolder.getContext().getAuthentication() == null) {
                 AccessTokenClaims claims = jwtService.validateAccessToken(token);
 
-                UserDetails userDetails = customUserDetailsService
+                CustomUserDetails userDetails = customUserDetailsService
                         .loadUserById(claims.userId());
 
-                SecurityContext context = getSecurityContext(userDetails, claims);
+                SecurityContext context = getSecurityContext(userDetails);
                 SecurityContextHolder.setContext(context);
             }
         } catch (InvalidTokenException | AuthenticationException e) {
@@ -57,8 +57,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private static @NonNull SecurityContext getSecurityContext(
-            UserDetails userDetails,
-            AccessTokenClaims claims
+            CustomUserDetails userDetails
     ) {
         if (!userDetails.isEnabled()) {
             throw new DisabledException("Account is inactive.");
@@ -66,7 +65,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         UsernamePasswordAuthenticationToken authentication =
                 new UsernamePasswordAuthenticationToken(
-                        claims,
+                        userDetails,
                         null,
                         userDetails.getAuthorities()
                 );

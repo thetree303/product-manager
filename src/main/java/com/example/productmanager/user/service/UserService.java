@@ -1,5 +1,6 @@
 package com.example.productmanager.user.service;
 
+import com.example.productmanager.common.config.BootstrapStaffProperties;
 import com.example.productmanager.common.exception.BusinessException;
 import com.example.productmanager.common.exception.DuplicateResourceException;
 import com.example.productmanager.common.exception.ResourceNotFoundException;
@@ -13,6 +14,7 @@ import com.example.productmanager.user.enums.UserStatus;
 import com.example.productmanager.user.mapper.UserMapper;
 import com.example.productmanager.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -64,6 +67,40 @@ public class UserService {
                 userMapper.fromStaffRequestToNormalRequest(req),
                 req.role()
         );
+    }
+
+    @Transactional
+    public void createBootstrap(
+            BootstrapStaffProperties properties
+    ) {
+        if (!properties.enabled()) {
+            return;
+        }
+
+        if (properties.username() == null || properties.username().isBlank() ||
+                properties.password() == null || properties.password().isBlank()) {
+            return;
+        }
+
+        String normalizedUsername = properties.username().toLowerCase(Locale.ROOT);
+        if (userRepository.existsByUsername(normalizedUsername)) {
+            log.info("Default staff user with username \"{}\" already created.",
+                    normalizedUsername
+            );
+            return;
+        }
+
+        if (properties.password().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new BusinessException("Password exceeds limit");
+        }
+
+        User user = new User(
+                normalizedUsername,
+                passwordEncoder.encode(properties.password()),
+                UserRole.STAFF
+        );
+        User savedUser = userRepository.save(user);
+        log.info("Default staff user created with username: \"{}\"", savedUser.getUsername());
     }
 
     @Transactional(readOnly = true)
