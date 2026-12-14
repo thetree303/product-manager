@@ -49,5 +49,21 @@ public class RefreshToken {
     @CreationTimestamp
     private Instant createdAt;
 
+    public RefreshToken(
+            User user,
+            String tokenHash,
+            Instant expiresAt
+    ) {
+        this.user = user;
+        this.tokenHash = tokenHash;
+        this.expiresAt = expiresAt;
+    }
 
+    public boolean isExpired() {
+        return expiresAt.isBefore(Instant.now());
+    }
+
+    public boolean isRevoked() {
+        return revokedAt != null;
+    }
 }

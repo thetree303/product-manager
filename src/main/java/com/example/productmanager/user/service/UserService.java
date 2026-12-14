@@ -1,9 +1,11 @@
 package com.example.productmanager.user.service;
 
+import com.example.productmanager.auth.service.RefreshTokenService;
 import com.example.productmanager.common.config.BootstrapStaffProperties;
 import com.example.productmanager.common.exception.BusinessException;
 import com.example.productmanager.common.exception.DuplicateResourceException;
 import com.example.productmanager.common.exception.ResourceNotFoundException;
+import com.example.productmanager.common.utils.PageableValidator;
 import com.example.productmanager.user.dto.UserChangePasswordRequest;
 import com.example.productmanager.user.dto.UserRegisterRequest;
 import com.example.productmanager.user.dto.UserResponse;
@@ -23,16 +25,22 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.Set;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserService {
     private final CustomerService customerService;
+    private final RefreshTokenService refreshTokenService;
 
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
+            "id", "username", "role", "status", "createdAt", "updatedAt"
+    );
 
     @Transactional
     public UserResponse create(UserRegisterRequest req, UserRole role) {
@@ -106,7 +114,7 @@ public class UserService {
     @Transactional(readOnly = true)
     public Page<UserResponse> findAllByStaff(Pageable pageable) {
         return userRepository
-                .findAll(pageable)
+                .findAll(PageableValidator.validate(pageable, ALLOWED_SORT_FIELDS, 30))
                 .map(userMapper::toResponse);
     }
 
@@ -138,6 +146,8 @@ public class UserService {
                 passwordEncoder.encode(req.newPassword())
         );
         userRepository.flush();
+        refreshTokenService.revokeAllByUserId(user.getId());
+
         return userMapper.toResponse(user);
     }
 
@@ -152,6 +162,8 @@ public class UserService {
 
         user.changeStatus(UserStatus.INACTIVE);
         userRepository.flush();
+        refreshTokenService.revokeAllByUserId(user.getId());
+
         return userMapper.toResponse(user);
     }
 

@@ -10,7 +10,7 @@ import javax.crypto.spec.SecretKeySpec;
 import java.time.Duration;
 import java.util.Base64;
 
-@ConfigurationProperties(prefix = "app.jwt")
+@ConfigurationProperties(prefix = "app.auth.jwt")
 @Validated
 public record JwtProperties(
         @NotBlank

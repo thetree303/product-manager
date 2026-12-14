@@ -38,7 +38,6 @@ public class JwtService {
         Instant now = Instant.now();
         Instant expiresAt = now.plus(jwtProperties.accessTokenExpiration());
 
-
         JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
                 .subject(String.valueOf(userId))
                 .jwtID(UUID.randomUUID().toString())
@@ -81,8 +80,10 @@ public class JwtService {
 
             JWTClaimsSet claims = signedJWT.getJWTClaimsSet();
 
-            Date expiresAt = claims.getExpirationTime();
-            if (expiresAt == null || !expiresAt.toInstant().isAfter(Instant.now())) {
+            Instant now = Instant.now();
+            Instant expiresAt = claims.getExpirationTime().toInstant();
+
+            if (expiresAt == null || !expiresAt.isAfter(now)) {
                 throw new InvalidTokenException("Token expired");
             }
 
@@ -104,7 +105,7 @@ public class JwtService {
                     username,
                     UserRole.valueOf(role),
                     jti,
-                    expiresAt.toInstant()
+                    expiresAt
             );
 
         } catch (InvalidTokenException e) {
