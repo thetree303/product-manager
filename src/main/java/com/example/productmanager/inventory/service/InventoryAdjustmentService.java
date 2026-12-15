@@ -3,6 +3,7 @@ package com.example.productmanager.inventory.service;
 import com.example.productmanager.common.exception.BusinessException;
 import com.example.productmanager.common.exception.DuplicateResourceException;
 import com.example.productmanager.common.exception.ResourceNotFoundException;
+import com.example.productmanager.common.utils.PageableValidator;
 import com.example.productmanager.inventory.dto.InventoryAdjustmentRequest;
 import com.example.productmanager.inventory.dto.InventoryAdjustmentResponse;
 import com.example.productmanager.inventory.entity.InventoryAdjustment;
@@ -22,6 +23,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Set;
+
 @Service
 @RequiredArgsConstructor
 public class InventoryAdjustmentService {
@@ -30,6 +33,10 @@ public class InventoryAdjustmentService {
     private final UserRepository userRepository;
 
     private final InventoryAdjustmentMapper inventoryAdjustmentMapper;
+
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
+            "id", "actor.id", "requestId", "delta", "onHandAfter", "reason", "createdAt"
+    );
 
     @Transactional
     public InventoryAdjustmentResponse create(InventoryAdjustmentRequest req, Long actorId) {
@@ -83,7 +90,11 @@ public class InventoryAdjustmentService {
             Pageable pageable
     ) {
         return inventoryAdjustmentRepository
-                .findByInventoryItemIdAndLocationId(inventoryItemId, locationId, pageable)
+                .findByInventoryItemIdAndLocationId(
+                        inventoryItemId,
+                        locationId,
+                        PageableValidator.validate(pageable, ALLOWED_SORT_FIELDS, 30)
+                )
                 .map(inventoryAdjustmentMapper::toResponse);
     }
 }
